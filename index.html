@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>選擇診所｜前往診所網站</title>
+  <meta name="description" content="先選擇診所，再跳轉到該診所的網站（示範用靜態頁面）" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🏥</text></svg>">
+  <style>
+    :root{
+      --bg:#0b1020;--fg:#e5e7eb;--muted:#9aa3b2;--card:#0f172a;--border:#1f2937;
+      --accent:#60a5fa;--radius:14px;--warn:#fbbf24;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:ui-sans-serif,system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",Segoe UI,Roboto,Arial;
+      background:var(--bg);color:var(--fg);line-height:1.6;
+    }
+    header{
+      position:sticky;top:0;z-index:10;
+      background:rgba(11,16,32,.7);backdrop-filter:saturate(180%) blur(10px);
+      border-bottom:1px solid var(--border);
+    }
+    .container{max-width:860px;margin:0 auto;padding:18px 16px}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+    .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#8b5cf6)}
+    main{padding:18px 0}
+    .card{
+      background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+      box-shadow:0 10px 24px rgba(0,0,0,.25);
+      padding:18px;
+    }
+    h1{margin:0 0 8px;font-size:clamp(22px,4vw,34px)}
+    p{margin:0 0 14px;color:var(--muted)}
+    label{display:block;font-weight:800;margin:10px 0 6px}
+    select,button{
+      width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);
+      background:#0c1328;color:var(--fg);font-size:16px;
+    }
+    button{
+      border:0;background:var(--accent);color:#041226;font-weight:900;cursor:pointer;
+      min-height:44px;
+    }
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .hint{
+      margin-top:12px;padding:12px;border-radius:12px;background:#111a33;border:1px dashed #223057;
+      color:var(--muted);font-size:14px;
+    }
+    .notice{
+      display:flex;gap:10px;align-items:flex-start;border-left:4px solid var(--warn);
+      padding:12px 14px;background:#2a1f0b22;border-radius:12px;margin-top:12px;
+    }
+    .pill{
+      display:inline-block;padding:4px 10px;border-radius:999px;background:#e8fff1;color:#0f6b3b;font-weight:900;
+    }
+    footer{padding:18px;color:var(--muted);border-top:1px solid var(--border);text-align:center}
+    @media (max-width:720px){
+      .row{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span>選擇診所 → 前往診所網站</span></div>
+    <div style="color:var(--muted)">示範用靜態導流頁</div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="card">
+    <h1>請先選擇診所</h1>
+    <p>選定後按「前往網站」，系統將在新分頁開啟該診所的網站；你也可以用此頁串接 LINE 圖文選單的「診所資訊」。</p>
+
+    <label for="clinic">診所</label>
+    <select id="clinic">
+      <option value="" selected disabled>— 請選擇 —</option>
+      <option value="祐雙診所">祐雙診所</option>
+      <option value="愛鄰診所">愛鄰診所</option>
+      <option value="徐醫師診所">徐醫師診所</option>
+      <option value="鍾兆智婦產科診所">鍾兆智婦產科診所</option>
+      <option value="施耳鼻喉科診所">施耳鼻喉科診所</option>
+      <option value="大愛眼科診所">大愛眼科診所</option>
+      <option value="魏之明小兒科診所">魏之明小兒科診所</option>
+      <option value="日新診所">日新診所</option>
+      <option value="祐生復健科診所">祐生復健科診所</option>
+      <option value="焉醫師診所">焉醫師診所</option>
+    </select>
+
+    <div class="row" style="margin-top:12px">
+      <button id="goBtn" disabled>前往網站</button>
+      <button id="copyBtn" class="btn-ghost" style="background:transparent;border:1px solid var(--border);color:var(--fg)" disabled>複製網址</button>
+    </div>
+
+    <div id="info" class="hint" style="display:none"></div>
+
+    <div class="notice">
+      <strong>提醒：</strong>
+      <span>請把每間診所的網址填進下方 <span class="pill">CLINIC_URL_MAP</span>；若留空，頁面會提示「尚未設定網址」。</span>
+    </div>
+  </div>
+</main>
+
+<footer>© <span id="year"></span> 醫療群示範頁 · 診所導流</footer>
+
+<script>
+  // ✅ 把各診所網址填在這裡（可用 https://...）
+  // 若你還沒拿到網址，先留空字串 ""，頁面會提示尚未設定
+  const CLINIC_URL_MAP = {
+    "祐雙診所": "",
+    "愛鄰診所": "",
+    "徐醫師診所": "",
+    "鍾兆智婦產科診所": "",
+    "施耳鼻喉科診所": "",
+    "大愛眼科診所": "",
+    "魏之明小兒科診所": "",
+    "日新診所": "",
+    "祐生復健科診所": "",
+    "焉醫師診所": "https://www.facebook.com/Dr.YenClinic/?locale=zh_TW"
+  };
+
+  const LS_KEY = "selectedClinicForWebsite";
+  const clinicEl = document.getElementById("clinic");
+  const goBtn = document.getElementById("goBtn");
+  const copyBtn = document.getElementById("copyBtn");
+  const infoEl = document.getElementById("info");
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  function showInfo(html){
+    infoEl.innerHTML = html;
+    infoEl.style.display = "block";
+  }
+  function hideInfo(){
+    infoEl.style.display = "none";
+    infoEl.innerHTML = "";
+  }
+
+  function sync(){
+    const clinic = clinicEl.value;
+    const url = clinic ? (CLINIC_URL_MAP[clinic] || "") : "";
+
+    goBtn.disabled = !clinic;
+    copyBtn.disabled = !clinic;
+
+    if(!clinic){
+      hideInfo();
+      return;
+    }
+
+    localStorage.setItem(LS_KEY, clinic);
+
+    if(!url){
+      showInfo(`已選擇：<span class="pill">${clinic}</span><br>目前此診所的網站網址尚未設定，請先在 CLINIC_URL_MAP 補上網址。`);
+      goBtn.disabled = true;
+      copyBtn.disabled = true;
+      return;
+    }
+
+    showInfo(`已選擇：<span class="pill">${clinic}</span><br>網址：<span style="word-break:break-all">${url}</span>`);
+  }
+
+  // 初始化：若之前有選過，幫你帶回
+  (function init(){
+    const saved = localStorage.getItem(LS_KEY);
+    if(saved){
+      for(const opt of clinicEl.options){
+        if(opt.value === saved){
+          clinicEl.value = saved;
+          break;
+        }
+      }
+    }
+    sync();
+  })();
+
+  clinicEl.addEventListener("change", sync);
+
+  goBtn.addEventListener("click", () => {
+    const clinic = clinicEl.value;
+    const url = CLINIC_URL_MAP[clinic] || "";
+    if(!clinic || !url) return;
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    const clinic = clinicEl.value;
+    const url = CLINIC_URL_MAP[clinic] || "";
+    if(!clinic || !url) return;
+    try{
+      await navigator.clipboard.writeText(url);
+      showInfo(`已選擇：<span class="pill">${clinic}</span><br>✅ 已複製網址：<span style="word-break:break-all">${url}</span>`);
+    }catch(err){
+      // 若瀏覽器不允許 clipboard（例如 http 或權限），就用 fallback
+      const ta = document.createElement("textarea");
+      ta.value = url; document.body.appendChild(ta);
+      ta.select(); document.execCommand("copy");
+      ta.remove();
+      showInfo(`已選擇：<span class="pill">${clinic}</span><br>✅ 已複製網址：<span style="word-break:break-all">${url}</span>`);
+    }
+  });
+</script>
+</body>
+</html>
